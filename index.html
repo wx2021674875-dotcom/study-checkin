@@ -742,6 +742,9 @@ body {
   <section class="tab-page" id="page-exam">
     <div class="card">
       <div class="card-title"><span class="icon">📈</span>模考记录</div>
+      <div style="display:flex;gap:10px;margin-bottom:14px;">
+        <button class="btn btn-outline btn-sm" onclick="exportExams()">📥 导出Excel</button>
+      </div>
       <div class="exam-list" id="examList"></div>
       <div class="chart-container" id="chartContainer"></div>
     </div>
@@ -1414,6 +1417,32 @@ function deleteExam(id) {
   refreshExams();
   drawChart();
   showToast('模考记录已删除');
+}
+
+function exportExams() {
+  const data = getStorage();
+  const exams = (data.exams || []).sort((a, b) => b.date.localeCompare(a.date));
+  if (exams.length === 0) { showToast('还没有模考记录可导出'); return; }
+
+  const BOM = '\uFEFF';
+  const headers = ['日期', '科目', '分数', '备注'];
+  let csv = BOM + headers.join(',') + '\n';
+  for (const e of exams) {
+    const row = [e.date, e.subject, e.score, (e.notes || '').replace(/"/g, '""')];
+    csv += row.map(v => '"' + v + '"').join(',') + '\n';
+  }
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const now = new Date();
+  a.download = '模考记录_' + now.getFullYear() + ('0' + (now.getMonth() + 1)).slice(-2) + ('0' + now.getDate()).slice(-2) + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('导出成功！请用Excel打开文件');
 }
 
 function drawChart() {
