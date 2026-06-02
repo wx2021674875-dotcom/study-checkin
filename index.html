@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#E8B4B8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="学习打卡">
+<link rel="manifest" href="manifest.json">
+<title>教师编备考打卡</title>
+<style>
+:root {
+  --pink-bg: #FDF6F6;
+  --pink-light: #F8E8E8;
+  --pink-card: #FFF5F5;
+  --pink-primary: #E8B4B8;
+  --pink-mid: #D4A0A0;
+  --pink-dark: #C49098;
+  --pink-deep: #A07078;
+  --pink-accent: #F0C8CC;
+  --text-primary: #4A3535;
+  --text-secondary: #8B6B6B;
+  --text-muted: #B8A0A0;
+  --white: #FFFFFF;
+  --shadow: 0 2px 12px rgba(180, 140, 140, 0.12);
+  --shadow-lg: 0 4px 20px rgba(180, 140, 140, 0.18);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-xs: 8px;
+  --nav-height: 64px;
+  --header-height: 52px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--pink-bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(253, 246, 246, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--pink-light);
+}
+.app-header h1 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.5px;
+}
+.app-header .subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.main-content {
+  padding: 0 16px 100px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.tab-page { display: none; }
+.tab-page.active { display: block; animation: fadeIn 0.25s ease; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title .icon { font-size: 20px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 25px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(0.96); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--pink-primary), var(--pink-mid));
+  color: var(--white);
+  box-shadow: 0 4px 14px rgba(212, 160, 160, 0.35);
+}
+.btn-primary:active { box-shadow: 0 2px 8px rgba(212, 160, 160, 0.25); }
+
+.btn-outline {
+  background: var(--white);
+  color: var(--pink-dark);
+  border: 1.5px solid var(--pink-primary);
+}
+
+.btn-sm {
+  padding: 6px 14px;
+  font-size: 13px;
+  border-radius: 20px;
+}
+
+.btn-xs {
+  padding: 4px 10px;
+  font-size: 11px;
+  border-radius: 14px;
+}
+
+.btn-danger {
+  background: #FFF0F0;
+  color: #D47878;
+  border: 1px solid #F0C8C8;
+}
+
+.input, .textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid #F0E0E0;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-primary);
+  background: var(--pink-card);
+  transition: border-color 0.2s;
+  outline: none;
+}
+.input:focus, .textarea:focus { border-color: var(--pink-primary); }
+.textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+.form-group { margin-bottom: 14px; }
+.form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.select {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid #F0E0E0;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-primary);
+  background: var(--pink-card);
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23B8A0A0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--pink-light);
+  display: flex;
+  padding: 6px 8px;
+  padding-bottom: max(6px, env(safe-area-inset-bottom));
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 12px;
+  transition: all 0.2s;
+  color: var(--text-muted);
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-item .nav-icon { font-size: 22px; line-height: 1; }
+.nav-item .nav-label { font-size: 11px; font-weight: 500; }
+.nav-item.active { color: var(--pink-dark); }
+.nav-item.active .nav-label { font-weight: 700; }
+
+.stat-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.stat-item {
+  flex: 1;
+  background: var(--pink-card);
+  border-radius: var(--radius-sm);
+  padding: 16px 12px;
+  text-align: center;
+}
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--pink-dark);
+  line-height: 1;
+}
+.stat-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.checkin-status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: linear-gradient(135deg, var(--pink-light), var(--pink-card));
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+}
+.checkin-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+.checkin-done { background: #E8F5E9; }
+.checkin-undone { background: #FFF0F0; }
+.checkin-rest { background: #FFF8E8; }
+.checkin-info h3 { font-size: 16px; margin-bottom: 4px; }
+.checkin-info p { font-size: 13px; color: var(--text-secondary); }
+
+.progress-bar {
+  height: 8px;
+  background: var(--pink-light);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--pink-primary), var(--pink-dark));
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.phase-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+}
+.phase-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.phase-1 { background: #F8D7DA; border: 2px solid #E8B4B8; }
+.phase-2 { background: #F0C8CC; border: 2px solid #D4A0A0; }
+.phase-3 { background: #E8B4B8; border: 2px solid #C49098; }
+
+.calendar {
+  width: 100%;
+  border-collapse: collapse;
+}
+.calendar th {
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 8px 0;
+  font-weight: 500;
+}
+.calendar td {
+  text-align: center;
+  padding: 4px;
+  position: relative;
+}
+.calendar-day {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: all 0.15s;
+  position: relative;
+}
+.calendar-day.today { border-color: var(--pink-primary); font-weight: 700; }
+.calendar-day.checked { background: #E8F5E9; color: #4CAF50; }
+.calendar-day.rest { background: #FFF8E8; color: #D4A060; }
+.calendar-day.other-month { color: #E0D0D0; cursor: default; }
+.calendar-day.other-month.checked { background: #F0F8F0; color: #A0C8A0; }
+.calendar-day.future { color: var(--text-muted); cursor: default; opacity: 0.7; }
+.calendar-day.backfill { border-style: dashed; border-color: var(--pink-primary); }
+
+.week-timeline { position: relative; padding-left: 24px; }
+.week-timeline::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--pink-light);
+}
+.timeline-item {
+  position: relative;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  background: var(--white);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 4px rgba(180, 140, 140, 0.08);
+  cursor: pointer;
+}
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 18px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pink-primary);
+}
+.timeline-item.current::before {
+  background: var(--pink-dark);
+  box-shadow: 0 0 0 4px rgba(212, 160, 160, 0.2);
+}
+.timeline-item.current { border: 1.5px solid var(--pink-primary); }
+.timeline-week {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pink-dark);
+  margin-bottom: 4px;
+}
+.timeline-date {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.timeline-detail {
+  display: none;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--pink-light);
+}
+.timeline-detail.open { display: block; }
+
+.error-list { max-height: 400px; overflow-y: auto; }
+.error-item {
+  padding: 14px;
+  background: var(--pink-card);
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  position: relative;
+}
+.error-item .error-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+.error-item .error-topic { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.error-item .error-detail { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+.error-item .error-actions { display: flex; gap: 8px; margin-top: 10px; }
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.status-mastered { background: #E8F5E9; color: #4CAF50; }
+.status-review { background: #FFF0F0; color: #D47878; }
+
+.exam-list { max-height: 360px; overflow-y: auto; }
+.exam-item {
+  padding: 14px;
+  background: var(--pink-card);
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.exam-score {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--pink-dark);
+}
+.exam-info { flex: 1; }
+.exam-info .exam-date { font-size: 12px; color: var(--text-muted); }
+.exam-info .exam-subject { font-size: 14px; font-weight: 600; }
+
+.chart-container {
+  height: 160px;
+  position: relative;
+  margin-top: 12px;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.3);
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fadeIn 0.2s;
+}
+.modal-sheet {
+  background: var(--white);
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-width: 480px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 24px 20px 32px;
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle {
+  width: 36px;
+  height: 4px;
+  background: #E0D0D0;
+  border-radius: 2px;
+  margin: 0 auto 20px;
+}
+
+.toggle-group {
+  display: flex;
+  background: var(--pink-light);
+  border-radius: 20px;
+  padding: 3px;
+  margin-bottom: 16px;
+}
+.toggle-btn {
+  flex: 1;
+  padding: 8px 16px;
+  border: none;
+  background: none;
+  border-radius: 18px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+}
+.toggle-btn.active {
+  background: var(--white);
+  color: var(--pink-dark);
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(180,140,140,0.15);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.tag-pink { background: var(--pink-light); color: var(--pink-dark); }
+.tag-green { background: #E8F5E9; color: #4CAF50; }
+.tag-yellow { background: #FFF8E8; color: #D4A060; }
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+}
+.empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+
+.fab {
+  position: fixed;
+  bottom: calc(var(--nav-height) + 20px);
+  right: 20px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--pink-primary), var(--pink-mid));
+  color: white;
+  border: none;
+  font-size: 26px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(212, 160, 160, 0.4);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.fab:active { transform: scale(0.9); }
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.month-nav button {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px 8px;
+  color: var(--pink-dark);
+}
+.month-nav .month-label {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  min-width: 120px;
+  text-align: center;
+}
+
+.legend { display: flex; gap: 16px; justify-content: center; margin-top: 10px; }
+.legend-item { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-muted); }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+.legend-dot.ld-checked { background: #E8F5E9; border: 1px solid #A5D6A7; }
+.legend-dot.ld-rest { background: #FFF8E8; border: 1px solid #E8D0A0; }
+
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text-primary);
+  color: white;
+  padding: 10px 24px;
+  border-radius: 24px;
+  font-size: 14px;
+  z-index: 300;
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 1.8s forwards;
+  white-space: nowrap;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(-20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+@keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+
+.phase-task-list {
+  list-style: none;
+  padding: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 2;
+}
+.phase-task-list li::before { content: '· '; color: var(--pink-primary); font-weight: bold; }
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div>
+    <h1>📚 教师编备考打卡</h1>
+    <div class="subtitle">教综 + 英语学科 · 24周进阶计划</div>
+  </div>
+  <span class="tag tag-pink" id="weekTag">第1周</span>
+</header>
+
+<main class="main-content">
+  <section class="tab-page active" id="page-home">
+    <div class="checkin-status" id="todayStatus" onclick="switchTab('checkin')">
+      <div class="checkin-icon checkin-undone" id="statusIcon">📋</div>
+      <div class="checkin-info">
+        <h3 id="statusTitle">今日尚未打卡</h3>
+        <p id="statusDesc">点击前往打卡页面</p>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-item">
+        <div class="stat-value" id="streakDays">0</div>
+        <div class="stat-label">🔥 连续打卡</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="weekDone">0/6</div>
+        <div class="stat-label">📅 本周完成</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="totalDays">0</div>
+        <div class="stat-label">📝 累计打卡</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🎯</span>当前阶段</div>
+      <div class="phase-card" style="background:var(--pink-card);" id="currentPhaseCard">
+        <div class="phase-dot phase-1"></div>
+        <div>
+          <strong id="phaseName">基础夯实期</strong>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;" id="phaseRange">第1-10周</div>
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <p style="font-size:13px;color:var(--text-secondary);line-height:1.6;" id="phaseDesc">
+          稳扎基础，无死角扫盲，搭建完整知识框架
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📊</span>24周总进度</div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:13px;color:var(--text-secondary);">当前进度</span>
+        <span style="font-size:13px;font-weight:700;color:var(--pink-dark);" id="progressPercent">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--text-muted);">
+        <span>基础夯实期</span>
+        <span>强化刷题期</span>
+        <span>冲刺模考期</span>
+      </div>
+      <div style="display:flex;margin-top:6px;height:4px;border-radius:2px;overflow:hidden;">
+        <div style="flex:10;background:#F8D7DA;"></div>
+        <div style="width:2px;background:#fff;"></div>
+        <div style="flex:8;background:#F0C8CC;"></div>
+        <div style="width:2px;background:#fff;"></div>
+        <div style="flex:6;background:#E8B4B8;"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab-page" id="page-checkin">
+    <div class="card">
+      <div class="month-nav">
+        <button onclick="changeMonth(-1)">◀</button>
+        <span class="month-label" id="monthLabel">2026年6月</span>
+        <button onclick="changeMonth(1)">▶</button>
+      </div>
+      <table class="calendar">
+        <thead><tr><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th><th>日</th></tr></thead>
+        <tbody id="calendarBody"></tbody>
+      </table>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot ld-checked"></div>已打卡</div>
+        <div class="legend-item"><div class="legend-dot ld-rest"></div>休息日</div>
+        <div class="legend-item" style="color:var(--pink-dark);">--- 可补卡</div>
+      </div>
+    </div>
+
+    <div class="card" id="checkinFormCard">
+      <div class="card-title"><span class="icon" id="checkinFormIcon">✅</span><span id="checkinFormTitle">今日打卡</span></div>
+      <div class="form-group">
+        <label class="form-label">学习日期</label>
+        <input type="date" class="input" id="checkinDate">
+      </div>
+      <div class="form-group">
+        <label class="form-label" style="display:flex;align-items:center;gap:8px;">
+          标记为休息日
+          <input type="checkbox" id="isRestDay" onchange="toggleRestDay()" style="accent-color:var(--pink-dark);">
+        </label>
+      </div>
+      <div id="checkinContentArea">
+        <div class="form-group">
+          <label class="form-label">今日学习内容</label>
+          <textarea class="textarea" id="checkinContent" placeholder="记录今天学了什么..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">今日复盘总结</label>
+          <textarea class="textarea" id="checkinReview" placeholder="总结今日问题、明日重点突破方向..."></textarea>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="submitCheckin()" id="submitCheckinBtn">
+        ✅ 完成打卡
+      </button>
+      <button class="btn btn-danger btn-sm hidden" style="width:100%;margin-top:8px;" id="deleteCheckinBtn" onclick="deleteCheckin()">
+        🗑️ 删除打卡记录
+      </button>
+    </div>
+  </section>
+
+  <section class="tab-page" id="page-progress">
+    <div class="card">
+      <div class="card-title"><span class="icon">🗓️</span>24周备考时间轴</div>
+    </div>
+    <div class="week-timeline" id="weekTimeline"></div>
+  </section>
+
+  <section class="tab-page" id="page-errors">
+    <div class="toggle-group">
+      <button class="toggle-btn active" onclick="switchErrorSubject('教综')" id="errorBtnJZ">📖 教综</button>
+      <button class="toggle-btn" onclick="switchErrorSubject('英语学科')" id="errorBtnYY">🔤 英语学科</button>
+    </div>
+    <div class="error-list" id="errorList"></div>
+    <button class="fab" onclick="openErrorModal()" id="errorFab">+</button>
+  </section>
+
+  <section class="tab-page" id="page-exam">
+    <div class="card">
+      <div class="card-title"><span class="icon">📈</span>模考记录</div>
+      <div class="exam-list" id="examList"></div>
+      <div class="chart-container" id="chartContainer"></div>
+    </div>
+    <button class="fab" onclick="openExamModal()" id="examFab">+</button>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="switchTab('home')" data-tab="home">
+    <span class="nav-icon">🏠</span><span class="nav-label">首页</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('checkin')" data-tab="checkin">
+    <span class="nav-icon">✅</span><span class="nav-label">打卡</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('progress')" data-tab="progress">
+    <span class="nav-icon">📊</span><span class="nav-label">进度</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('errors')" data-tab="errors">
+    <span class="nav-icon">📝</span><span class="nav-label">错题</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('exam')" data-tab="exam">
+    <span class="nav-icon">📈</span><span class="nav-label">模考</span>
+  </button>
+</nav>
+
+<div class="modal-overlay hidden" id="errorModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3 style="margin-bottom:16px;">📝 添加错题</h3>
+    <div class="form-group">
+      <label class="form-label">日期</label>
+      <input type="date" class="input" id="errorDate">
+    </div>
+    <div class="form-group">
+      <label class="form-label">科目</label>
+      <select class="select" id="errorSubject">
+        <option value="教综">教综</option>
+        <option value="英语学科">英语学科</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">题目/知识点</label>
+      <input class="input" id="errorTopic" placeholder="如：教育与社会发展">
+    </div>
+    <div class="form-group">
+      <label class="form-label">错因</label>
+      <select class="select" id="errorReason">
+        <option value="概念不清">概念不清</option>
+        <option value="审题失误">审题失误</option>
+        <option value="知识点遗漏">知识点遗漏</option>
+        <option value="计算/拼写错误">计算/拼写错误</option>
+        <option value="其他">其他</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">改正方法</label>
+      <textarea class="textarea" id="errorFix" placeholder="记录正确的解题思路..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">复习状态</label>
+      <select class="select" id="errorStatus">
+        <option value="待复习">待复习</option>
+        <option value="已掌握">已掌握</option>
+      </select>
+    </div>
+    <input type="hidden" id="errorEditId">
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeErrorModal()">取消</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="saveError()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="examModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3 style="margin-bottom:16px;">📈 添加模考记录</h3>
+    <div class="form-group">
+      <label class="form-label">日期</label>
+      <input type="date" class="input" id="examDate">
+    </div>
+    <div class="form-group">
+      <label class="form-label">科目</label>
+      <select class="select" id="examSubject">
+        <option value="教综">教综</option>
+        <option value="英语学科">英语学科</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">分数</label>
+      <input type="number" class="input" id="examScore" placeholder="如：85" min="0" max="150">
+    </div>
+    <div class="form-group">
+      <label class="form-label">备注（可选）</label>
+      <textarea class="textarea" id="examNotes" placeholder="如：卷面分析、薄弱题型..."></textarea>
+    </div>
+    <input type="hidden" id="examEditId">
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeExamModal()">取消</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="saveExam()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STUDY_START_DATE = '2026-06-02';
+const TOTAL_WEEKS = 24;
+const BACKFILL_DAYS = 7;
+
+const PHASES = [
+  { name: '基础夯实期', start: 1, end: 10, desc: '稳扎基础，无死角扫盲，搭建完整知识框架', tasks: [
+    '第1-4周：系统学习教育学，梳理核心章节，整理思维导图',
+    '第5-8周：系统学习教育心理学，攻克难点，吃透易混淆概念',
+    '第9-10周：学习教育法律法规+教师职业道德，熟记高频法条',
+    '教综：每日知识点梳理+少量基础刷题，周日章节小测',
+    '英语：第1-5周梳理语法体系，每日背诵30个核心词汇',
+    '英语：第6-10周熟悉教案书写格式，每周1篇简易教案',
+  ], colorClass: 'phase-1' },
+  { name: '强化刷题期', start: 11, end: 18, desc: '专项突破，刷题复盘为主，主攻正确率，背诵主观题', tasks: [
+    '教综：模块题海训练，主攻选择、判断等客观题，提升速度',
+    '教综：每日背诵1-2道简答/论述题，每周熟练2道案例分析模板',
+    '教综：建立错题本，按章节分类，标注错因',
+    '英语：分题型专项刷题，单选/完形/阅读/翻译/写作逐个突破',
+    '英语：攻克语言学、英美文学高频考点，背诵核心名词解释',
+    '英语：每周2-3篇完整教案写作，熟练不同课型教案框架',
+    '每周三固定专项复盘，每周六完成1次半套模拟卷',
+  ], colorClass: 'phase-2' },
+  { name: '冲刺模考期', start: 19, end: 24, desc: '回归真题，适配考场，固化模板，稳定分数', tasks: [
+    '教综：全程聚焦历年真题，计时整套训练，熟悉出题规律',
+    '教综：反复背诵高频主观题模板，看到题目即可快速作答',
+    '教综：只复盘高频易错真题，不纠结冷门知识点',
+    '英语：每周2次全真全套模考，严格按考试时间作答',
+    '英语：固化作文、翻译万能模板，熟练教案写作套路',
+    '英语：复盘历年真题高频错题，总结专属答题技巧',
+    '所有模考严格计时，每日快速复盘核心考点，调整作息心态',
+  ], colorClass: 'phase-3' },
+];
+
+function getStorage() {
+  try {
+    const data = localStorage.getItem('study_checkin_data');
+    return data ? JSON.parse(data) : { checkins: {}, errors: [], exams: [] };
+  } catch (e) { return { checkins: {}, errors: [], exams: [] }; }
+}
+function saveStorage(data) { localStorage.setItem('study_checkin_data', JSON.stringify(data)); }
+
+function formatDate(d) { return d.toISOString().split('T')[0]; }
+function todayStr() { return formatDate(new Date()); }
+function parseDate(s) { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+
+function getWeekNumber(dateStr) {
+  const start = parseDate(STUDY_START_DATE);
+  const d = parseDate(dateStr);
+  const diffDays = Math.floor((d - start) / (1000 * 60 * 60 * 24));
+  if (diffDays < 0) return 0;
+  return Math.floor(diffDays / 7) + 1;
+}
+
+function getCurrentWeek() {
+  let week = getWeekNumber(todayStr());
+  if (week < 1) week = 1;
+  if (week > TOTAL_WEEKS) week = TOTAL_WEEKS;
+  return week;
+}
+
+function getCurrentPhase(week) {
+  for (const p of PHASES) {
+    if (week >= p.start && week <= p.end) return p;
+  }
+  return null;
+}
+
+function getWeekDateRange(week) {
+  const start = parseDate(STUDY_START_DATE);
+  const ms = start.getTime() + (week - 1) * 7 * 24 * 60 * 60 * 1000;
+  const weekStart = new Date(ms);
+  const weekEnd = new Date(ms + 6 * 24 * 60 * 60 * 1000);
+  return { start: formatDate(weekStart), end: formatDate(weekEnd) };
+}
+
+function calcStreak(checkins) {
+  const today = new Date();
+  let streak = 0;
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const ds = formatDate(d);
+    if (checkins[ds] && !checkins[ds].isRest) {
+      streak++;
+    } else if (i === 0 && checkins[ds] && checkins[ds].isRest) {
+      continue;
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+function calcWeekDone(checkins) {
+  const today = new Date();
+  const dayOfWeek = today.getDay();
+  const mondayOffset = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - mondayOffset);
+  let done = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    const ds = formatDate(d);
+    if (ds > todayStr()) break;
+    if (checkins[ds] && !checkins[ds].isRest) done++;
+  }
+  return done;
+}
+
+function calcTotal(checkins) {
+  return Object.values(checkins).filter(c => !c.isRest).length;
+}
+
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2200);
+}
+
+let currentTab = 'home';
+let currentMonth = new Date().getMonth();
+let currentYear = new Date().getFullYear();
+let currentErrorSubject = '教综';
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  document.querySelector('[data-tab="' + tab + '"]').classList.add('active');
+  document.getElementById('errorFab').classList.toggle('hidden', tab !== 'errors');
+  document.getElementById('examFab').classList.toggle('hidden', tab !== 'exam');
+  if (tab === 'home') refreshHome();
+  if (tab === 'checkin') { refreshCalendar(); refreshCheckinForm(); }
+  if (tab === 'progress') refreshProgress();
+  if (tab === 'errors') refreshErrors();
+  if (tab === 'exam') { refreshExams(); drawChart(); }
+}
+
+function refreshHome() {
+  const data = getStorage();
+  const checkins = data.checkins;
+  const today = todayStr();
+  const todayData = checkins[today];
+
+  const statusIcon = document.getElementById('statusIcon');
+  const statusTitle = document.getElementById('statusTitle');
+  const statusDesc = document.getElementById('statusDesc');
+
+  if (todayData && todayData.isRest) {
+    statusIcon.className = 'checkin-icon checkin-rest';
+    statusIcon.textContent = '😴';
+    statusTitle.textContent = '今日休息';
+    statusDesc.textContent = '劳逸结合，养精蓄锐~';
+  } else if (todayData && !todayData.isRest) {
+    statusIcon.className = 'checkin-icon checkin-done';
+    statusIcon.textContent = '✅';
+    statusTitle.textContent = '今日已打卡';
+    statusDesc.textContent = '太棒了，继续保持！';
+  } else {
+    statusIcon.className = 'checkin-icon checkin-undone';
+    statusIcon.textContent = '📋';
+    statusTitle.textContent = '今日尚未打卡';
+    statusDesc.textContent = '点击前往打卡页面';
+  }
+
+  document.getElementById('streakDays').textContent = calcStreak(checkins);
+  document.getElementById('weekDone').textContent = calcWeekDone(checkins) + '/6';
+  document.getElementById('totalDays').textContent = calcTotal(checkins);
+
+  const week = getCurrentWeek();
+  const phase = getCurrentPhase(week);
+  document.getElementById('weekTag').textContent = '第' + week + '周';
+  if (phase) {
+    document.getElementById('phaseName').textContent = phase.name;
+    document.getElementById('phaseRange').textContent = '第' + phase.start + '-' + phase.end + '周';
+    document.getElementById('phaseDesc').textContent = phase.desc;
+    const dot = document.querySelector('#currentPhaseCard .phase-dot');
+    dot.className = 'phase-dot ' + phase.colorClass;
+  }
+
+  const progress = Math.min(Math.round((week / TOTAL_WEEKS) * 100), 100);
+  document.getElementById('progressPercent').textContent = progress + '%';
+  document.getElementById('progressFill').style.width = progress + '%';
+}
+
+let calendarDate = null;
+function refreshCalendar() {
+  const data = getStorage();
+  const checkins = data.checkins;
+  const today = todayStr();
+
+  document.getElementById('monthLabel').textContent = currentYear + '年' + (currentMonth + 1) + '月';
+
+  const firstDay = new Date(currentYear, currentMonth, 1);
+  const lastDay = new Date(currentYear, currentMonth + 1, 0);
+  let startDayOfWeek = firstDay.getDay();
+  startDayOfWeek = startDayOfWeek === 0 ? 6 : startDayOfWeek - 1;
+
+  const tbody = document.getElementById('calendarBody');
+  let html = '';
+  let day = 1;
+  const totalCells = Math.ceil((startDayOfWeek + lastDay.getDate()) / 7) * 7;
+
+  for (let i = 0; i < totalCells; i++) {
+    if (i % 7 === 0) html += '<tr>';
+    if (i < startDayOfWeek || day > lastDay.getDate()) {
+      let displayDay, dateStr;
+      if (i < startDayOfWeek) {
+        const prevDate = new Date(currentYear, currentMonth, -(startDayOfWeek - i - 1));
+        displayDay = prevDate.getDate();
+        dateStr = formatDate(prevDate);
+      } else {
+        const nextDate = new Date(currentYear, currentMonth + 1, day - lastDay.getDate());
+        displayDay = nextDate.getDate();
+        dateStr = formatDate(nextDate);
+        day++;
+      }
+      let cls = 'calendar-day other-month';
+      if (checkins[dateStr] && !checkins[dateStr].isRest) cls += ' checked';
+      if (checkins[dateStr] && checkins[dateStr].isRest) cls += ' rest';
+      html += '<td><span class="' + cls + '">' + displayDay + '</span></td>';
+    } else {
+      const dateStr = formatDate(new Date(currentYear, currentMonth, day));
+      let cls = 'calendar-day';
+      if (dateStr === today) cls += ' today';
+      if (checkins[dateStr] && !checkins[dateStr].isRest) cls += ' checked';
+      if (checkins[dateStr] && checkins[dateStr].isRest) cls += ' rest';
+
+      const diffDays = Math.floor((parseDate(dateStr) - parseDate(today)) / (1000 * 60 * 60 * 24));
+      const canBackfill = diffDays <= 0 && diffDays >= -BACKFILL_DAYS && !checkins[dateStr];
+      if (canBackfill) cls += ' backfill';
+      if (diffDays > 0) cls += ' future';
+
+      const clickable = (canBackfill || dateStr === today) && !checkins[dateStr];
+      if (clickable) {
+        html += '<td><span class="' + cls + '" onclick="selectCalendarDate(\'' + dateStr + '\')">' + day + '</span></td>';
+      } else {
+        html += '<td><span class="' + cls + '" onclick="viewCalendarDate(\'' + dateStr + '\')">' + day + '</span></td>';
+      }
+      day++;
+    }
+    if (i % 7 === 6) html += '</tr>';
+  }
+  tbody.innerHTML = html;
+}
+
+function selectCalendarDate(dateStr) {
+  calendarDate = dateStr;
+  refreshCheckinForm();
+}
+
+function viewCalendarDate(dateStr) {
+  const data = getStorage();
+  const checkins = data.checkins;
+  if (checkins[dateStr]) {
+    calendarDate = dateStr;
+    refreshCheckinForm();
+  }
+}
+
+function changeMonth(delta) {
+  currentMonth += delta;
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  refreshCalendar();
+}
+
+function refreshCheckinForm() {
+  const data = getStorage();
+  const today = todayStr();
+  const dateStr = calendarDate || today;
+  const checkins = data.checkins;
+  const record = checkins[dateStr];
+
+  document.getElementById('checkinDate').value = dateStr;
+  document.getElementById('checkinFormIcon').textContent = record ? '📝' : '✅';
+  document.getElementById('checkinFormTitle').textContent = dateStr === today ? '今日打卡' : '补打卡 (' + dateStr + ')';
+
+  if (record && record.isRest) {
+    document.getElementById('isRestDay').checked = true;
+    document.getElementById('checkinContentArea').classList.add('hidden');
+  } else {
+    document.getElementById('isRestDay').checked = false;
+    document.getElementById('checkinContentArea').classList.remove('hidden');
+    document.getElementById('checkinContent').value = record ? (record.content || '') : '';
+    document.getElementById('checkinReview').value = record ? (record.review || '') : '';
+  }
+
+  document.getElementById('deleteCheckinBtn').classList.toggle('hidden', !record);
+  document.getElementById('submitCheckinBtn').textContent = record ? '💾 更新打卡' : '✅ 完成打卡';
+}
+
+function toggleRestDay() {
+  const isRest = document.getElementById('isRestDay').checked;
+  document.getElementById('checkinContentArea').classList.toggle('hidden', isRest);
+}
+
+function submitCheckin() {
+  const data = getStorage();
+  const dateStr = document.getElementById('checkinDate').value;
+  const isRest = document.getElementById('isRestDay').checked;
+
+  if (isRest) {
+    data.checkins[dateStr] = { isRest: true, content: '', review: '' };
+  } else {
+    const content = document.getElementById('checkinContent').value.trim();
+    const review = document.getElementById('checkinReview').value.trim();
+    if (!content && !review) {
+      showToast('请至少填写学习内容或复盘总结');
+      return;
+    }
+    data.checkins[dateStr] = { isRest: false, content, review };
+  }
+
+  saveStorage(data);
+  showToast(isRest ? '已标记为休息日 🌙' : '打卡成功！继续加油 ✨');
+  refreshCalendar();
+  refreshCheckinForm();
+  refreshHome();
+}
+
+function deleteCheckin() {
+  const data = getStorage();
+  const dateStr = document.getElementById('checkinDate').value;
+  if (data.checkins[dateStr]) {
+    delete data.checkins[dateStr];
+    saveStorage(data);
+    showToast('已删除打卡记录');
+    calendarDate = null;
+    refreshCalendar();
+    refreshCheckinForm();
+    refreshHome();
+  }
+}
+
+function refreshProgress() {
+  const week = getCurrentWeek();
+  const timeline = document.getElementById('weekTimeline');
+  let html = '';
+  for (let w = 1; w <= TOTAL_WEEKS; w++) {
+    const range = getWeekDateRange(w);
+    let phase = null;
+    for (const p of PHASES) {
+      if (w >= p.start && w <= p.end) { phase = p; break; }
+    }
+    const isCurrent = w === week;
+    html += '<div class="timeline-item' + (isCurrent ? ' current' : '') + '" onclick="toggleTimelineDetail(this)">';
+    html += '<div class="timeline-week">' + (isCurrent ? '📍 ' : '') + '第' + w + '周';
+    if (phase) html += ' · <span style="color:var(--pink-dark);">' + phase.name + '</span>';
+    html += '</div>';
+    html += '<div class="timeline-date">' + range.start + ' ~ ' + range.end + '</div>';
+    if (phase) {
+      html += '<div class="timeline-detail' + (isCurrent ? ' open' : '') + '">';
+      html += '<strong style="color:var(--pink-dark);">' + phase.desc + '</strong>';
+      html += '<ul class="phase-task-list">';
+      for (const t of phase.tasks) {
+        html += '<li>' + t + '</li>';
+      }
+      html += '</ul></div>';
+    }
+    html += '</div>';
+  }
+  timeline.innerHTML = html;
+}
+
+function toggleTimelineDetail(el) {
+  const detail = el.querySelector('.timeline-detail');
+  if (detail) detail.classList.toggle('open');
+}
+
+function switchErrorSubject(subject) {
+  currentErrorSubject = subject;
+  document.getElementById('errorBtnJZ').classList.toggle('active', subject === '教综');
+  document.getElementById('errorBtnYY').classList.toggle('active', subject === '英语学科');
+  refreshErrors();
+}
+
+function refreshErrors() {
+  const data = getStorage();
+  const errors = (data.errors || []).filter(e => e.subject === currentErrorSubject);
+  const list = document.getElementById('errorList');
+
+  if (errors.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div><p>还没有' + currentErrorSubject + '的错题记录</p><p style="font-size:12px;margin-top:4px;">点击右下角 + 添加</p></div>';
+    return;
+  }
+
+  errors.sort((a, b) => b.date.localeCompare(a.date));
+  let html = '';
+  for (const e of errors) {
+    const statusCls = e.status === '已掌握' ? 'status-mastered' : 'status-review';
+    html += '<div class="error-item">';
+    html += '<div class="error-meta">' + e.date + ' · ' + (e.reason || '') + '</div>';
+    html += '<div class="error-topic">' + (e.topic || '') + '</div>';
+    if (e.fix) html += '<div class="error-detail">🔧 ' + e.fix + '</div>';
+    html += '<div class="error-actions">';
+    html += '<span class="status-badge ' + statusCls + '">' + (e.status || '待复习') + '</span>';
+    html += '<button class="btn btn-xs btn-outline" onclick="editError(\'' + e.id + '\')">编辑</button>';
+    html += '<button class="btn btn-xs btn-danger" onclick="deleteError(\'' + e.id + '\')">删除</button>';
+    html += '</div></div>';
+  }
+  list.innerHTML = html;
+}
+
+function openErrorModal(editId) {
+  const data = getStorage();
+  const modal = document.getElementById('errorModal');
+  document.getElementById('errorEditId').value = '';
+
+  if (editId) {
+    const err = (data.errors || []).find(e => e.id === editId);
+    if (err) {
+      document.getElementById('errorEditId').value = editId;
+      document.getElementById('errorDate').value = err.date;
+      document.getElementById('errorSubject').value = err.subject;
+      document.getElementById('errorTopic').value = err.topic || '';
+      document.getElementById('errorReason').value = err.reason || '概念不清';
+      document.getElementById('errorFix').value = err.fix || '';
+      document.getElementById('errorStatus').value = err.status || '待复习';
+    }
+  } else {
+    document.getElementById('errorDate').value = todayStr();
+    document.getElementById('errorSubject').value = currentErrorSubject;
+    document.getElementById('errorTopic').value = '';
+    document.getElementById('errorReason').value = '概念不清';
+    document.getElementById('errorFix').value = '';
+    document.getElementById('errorStatus').value = '待复习';
+  }
+  modal.classList.remove('hidden');
+}
+
+function editError(id) { openErrorModal(id); }
+
+function closeErrorModal() { document.getElementById('errorModal').classList.add('hidden'); }
+
+function saveError() {
+  const data = getStorage();
+  if (!data.errors) data.errors = [];
+  const editId = document.getElementById('errorEditId').value;
+
+  const error = {
+    id: editId || Date.now().toString(),
+    date: document.getElementById('errorDate').value,
+    subject: document.getElementById('errorSubject').value,
+    topic: document.getElementById('errorTopic').value.trim(),
+    reason: document.getElementById('errorReason').value,
+    fix: document.getElementById('errorFix').value.trim(),
+    status: document.getElementById('errorStatus').value,
+  };
+
+  if (!error.topic) { showToast('请填写题目/知识点'); return; }
+
+  if (editId) {
+    const idx = data.errors.findIndex(e => e.id === editId);
+    if (idx >= 0) data.errors[idx] = error;
+  } else {
+    data.errors.push(error);
+  }
+
+  saveStorage(data);
+  closeErrorModal();
+  refreshErrors();
+  showToast(editId ? '错题已更新' : '错题已添加');
+}
+
+function deleteError(id) {
+  if (!confirm('确定删除这条错题记录吗？')) return;
+  const data = getStorage();
+  data.errors = (data.errors || []).filter(e => e.id !== id);
+  saveStorage(data);
+  refreshErrors();
+  showToast('错题已删除');
+}
+
+function refreshExams() {
+  const data = getStorage();
+  const exams = (data.exams || []).sort((a, b) => b.date.localeCompare(a.date));
+  const list = document.getElementById('examList');
+
+  if (exams.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">📈</div><p>还没有模考记录</p><p style="font-size:12px;margin-top:4px;">点击右下角 + 添加</p></div>';
+    return;
+  }
+
+  let html = '';
+  for (const e of exams) {
+    html += '<div class="exam-item">';
+    html += '<div class="exam-info"><div class="exam-subject">' + e.subject + '</div><div class="exam-date">' + e.date + '</div></div>';
+    html += '<div class="exam-score">' + e.score + '<span style="font-size:12px;color:var(--text-muted);">分</span></div>';
+    html += '<button class="btn btn-xs btn-outline" onclick="editExam(\'' + e.id + '\')">编辑</button>';
+    html += '<button class="btn btn-xs btn-danger" style="margin-left:4px;" onclick="deleteExam(\'' + e.id + '\')">删</button>';
+    html += '</div>';
+  }
+  list.innerHTML = html;
+}
+
+function openExamModal(editId) {
+  const data = getStorage();
+  const modal = document.getElementById('examModal');
+  document.getElementById('examEditId').value = '';
+
+  if (editId) {
+    const exam = (data.exams || []).find(e => e.id === editId);
+    if (exam) {
+      document.getElementById('examEditId').value = editId;
+      document.getElementById('examDate').value = exam.date;
+      document.getElementById('examSubject').value = exam.subject;
+      document.getElementById('examScore').value = exam.score;
+      document.getElementById('examNotes').value = exam.notes || '';
+    }
+  } else {
+    document.getElementById('examDate').value = todayStr();
+    document.getElementById('examSubject').value = '教综';
+    document.getElementById('examScore').value = '';
+    document.getElementById('examNotes').value = '';
+  }
+  modal.classList.remove('hidden');
+}
+
+function editExam(id) { openExamModal(id); }
+
+function closeExamModal() { document.getElementById('examModal').classList.add('hidden'); }
+
+function saveExam() {
+  const data = getStorage();
+  if (!data.exams) data.exams = [];
+  const editId = document.getElementById('examEditId').value;
+  const score = parseFloat(document.getElementById('examScore').value);
+
+  if (isNaN(score) || score < 0) { showToast('请输入有效分数'); return; }
+
+  const exam = {
+    id: editId || Date.now().toString(),
+    date: document.getElementById('examDate').value,
+    subject: document.getElementById('examSubject').value,
+    score: score,
+    notes: document.getElementById('examNotes').value.trim(),
+  };
+
+  if (editId) {
+    const idx = data.exams.findIndex(e => e.id === editId);
+    if (idx >= 0) data.exams[idx] = exam;
+  } else {
+    data.exams.push(exam);
+  }
+
+  saveStorage(data);
+  closeExamModal();
+  refreshExams();
+  drawChart();
+  showToast(editId ? '模考记录已更新' : '模考记录已添加');
+}
+
+function deleteExam(id) {
+  if (!confirm('确定删除这条模考记录吗？')) return;
+  const data = getStorage();
+  data.exams = (data.exams || []).filter(e => e.id !== id);
+  saveStorage(data);
+  refreshExams();
+  drawChart();
+  showToast('模考记录已删除');
+}
+
+function drawChart() {
+  const data = getStorage();
+  const exams = (data.exams || []).sort((a, b) => a.date.localeCompare(b.date));
+  const container = document.getElementById('chartContainer');
+
+  if (exams.length < 2) {
+    container.innerHTML = exams.length === 0 ? '' : '<p style="text-align:center;color:var(--text-muted);font-size:12px;padding:20px;">至少需要2条记录才能显示趋势</p>';
+    return;
+  }
+
+  const jzExams = exams.filter(e => e.subject === '教综');
+  const yyExams = exams.filter(e => e.subject === '英语学科');
+
+  const allScores = exams.map(e => e.score);
+  const minScore = Math.max(0, Math.min(...allScores) - 5);
+  const maxScore = Math.min(150, Math.max(...allScores) + 5);
+  const range = maxScore - minScore || 1;
+
+  const width = container.clientWidth || 340;
+  const height = 160;
+  const padLeft = 36;
+  const padRight = 16;
+  const padTop = 10;
+  const padBottom = 24;
+  const chartW = width - padLeft - padRight;
+  const chartH = height - padTop - padBottom;
+
+  function getPoints(examList) {
+    if (examList.length === 0) return '';
+    const n = exams.length;
+    let points = '';
+    for (const e of examList) {
+      const idx = exams.findIndex(x => x.id === e.id);
+      const x = padLeft + (idx / Math.max(n - 1, 1)) * chartW;
+      const y = padTop + chartH - ((e.score - minScore) / range) * chartH;
+      points += x + ',' + y + ' ';
+    }
+    return points.trim();
+  }
+
+  const jzPoints = getPoints(jzExams);
+  const yyPoints = getPoints(yyExams);
+
+  let svg = '<svg width="100%" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '" style="display:block;">';
+
+  for (let i = 0; i <= 3; i++) {
+    const y = padTop + (chartH / 3) * i;
+    const val = Math.round(maxScore - (range / 3) * i);
+    svg += '<line x1="' + padLeft + '" y1="' + y + '" x2="' + (padLeft + chartW) + '" y2="' + y + '" stroke="#F0E0E0" stroke-dasharray="3,3"/>';
+    svg += '<text x="' + (padLeft - 4) + '" y="' + (y + 3) + '" text-anchor="end" fill="#B8A0A0" font-size="10">' + val + '</text>';
+  }
+
+  if (jzPoints) {
+    svg += '<polyline points="' + jzPoints + '" fill="none" stroke="#D4A0A0" stroke-width="2" stroke-linejoin="round"/>';
+    for (const p of jzPoints.split(' ')) {
+      const [cx, cy] = p.split(',');
+      svg += '<circle cx="' + cx + '" cy="' + cy + '" r="4" fill="#D4A0A0"/>';
+    }
+  }
+
+  if (yyPoints) {
+    svg += '<polyline points="' + yyPoints + '" fill="none" stroke="#4A90D9" stroke-width="2" stroke-linejoin="round"/>';
+    for (const p of yyPoints.split(' ')) {
+      const [cx, cy] = p.split(',');
+      svg += '<circle cx="' + cx + '" cy="' + cy + '" r="4" fill="#4A90D9"/>';
+    }
+  }
+
+  svg += '</svg>';
+
+  let legend = '';
+  if (jzExams.length > 0) legend += '<span style="display:inline-flex;align-items:center;gap:4px;margin-right:12px;"><span style="width:10px;height:10px;border-radius:50%;background:#D4A0A0;display:inline-block;"></span>教综</span>';
+  if (yyExams.length > 0) legend += '<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#4A90D9;display:inline-block;"></span>英语学科</span>';
+
+  container.innerHTML = svg + '<div style="text-align:center;font-size:11px;margin-top:4px;">' + legend + '</div>';
+}
+
+document.getElementById('errorModal').addEventListener('click', function(e) {
+  if (e.target === this) closeErrorModal();
+});
+document.getElementById('examModal').addEventListener('click', function(e) {
+  if (e.target === this) closeExamModal();
+});
+
+document.getElementById('checkinDate').addEventListener('change', function() {
+  calendarDate = this.value;
+  refreshCheckinForm();
+});
+
+function init() {
+  document.getElementById('checkinDate').value = todayStr();
+  document.getElementById('errorDate').value = todayStr();
+  document.getElementById('examDate').value = todayStr();
+  refreshHome();
+  refreshCalendar();
+  refreshCheckinForm();
+  refreshProgress();
+  refreshErrors();
+  refreshExams();
+  drawChart();
+  document.getElementById('errorFab').classList.add('hidden');
+  document.getElementById('examFab').classList.add('hidden');
+}
+
+window.addEventListener('resize', () => { if (currentTab === 'exam') drawChart(); });
+init();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
